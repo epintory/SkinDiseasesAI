@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+.venv/
+.venv_infer/
+ENV/
+env/
+
+# TensorFlow model files
+*.h5
+*.hdf5
+*.keras
+*.pb
+*.tflite
+*.savedmodel/
+
+# Local environment files
+*.log
+*.tmp
+
+# FastAPI / Uvicorn autoreload cache
+*.db
+*.sqlite3
+
+# VSCode
+.vscode/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Frontend build
+node_modules/
+dist/
+
+# Ngrok auth file (jaga keamanan)
+ngrok.yml

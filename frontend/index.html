@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <title>Skin Disease AI – Demo Lokal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #111827 0, #020617 45%, #000 100%);
+            color: #e5e7eb;
+            min-height: 100vh;
+        }
+
+        a {
+            color: #38bdf8;
+            text-decoration: none;
+        }
+
+        .page {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 16px 48px;
+        }
+
+        header {
+            margin-bottom: 24px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(34, 197, 94, 0.2);
+            color: #bbf7d0;
+            font-size: 11px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        header h1 {
+            margin-top: 12px;
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        header p {
+            margin-top: 6px;
+            font-size: 13px;
+            color: #9ca3af;
+            max-width: 620px;
+        }
+
+        header p span.warn {
+            color: #f97316;
+            font-weight: 600;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .layout {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .card {
+            background: radial-gradient(circle at top left, #0f172a, #020617);
+            border-radius: 18px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 18px 18px 16px;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.7);
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #9ca3af;
+            margin-bottom: 10px;
+        }
+
+        .muted {
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        /* Upload */
+        .upload-box {
+            margin-top: 12px;
+            border-radius: 18px;
+            border: 1px dashed rgba(148, 163, 184, 0.6);
+            background: radial-gradient(circle at top, rgba(15, 118, 110, 0.2), rgba(15, 23, 42, 0.95));
+            padding: 26px 18px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            position: relative;
+        }
+
+        .upload-box.dragover {
+            border-color: #22c55e;
+            box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.6);
+            background: radial-gradient(circle at top, rgba(22, 163, 74, 0.3), #020617);
+        }
+
+        .upload-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.6);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            backdrop-filter: blur(6px);
+            background: rgba(15, 23, 42, 0.7);
+        }
+
+        .upload-icon span {
+            font-size: 22px;
+        }
+
+        .upload-main-text {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .upload-sub-text {
+            font-size: 11px;
+            color: #9ca3af;
+        }
+
+        .hint-text {
+            margin-top: 6px;
+            font-size: 10px;
+            color: #64748b;
+        }
+
+        .btn-primary {
+            width: 100%;
+            margin-top: 14px;
+            padding: 11px 16px;
+            border-radius: 999px;
+            border: none;
+            outline: none;
+            background: linear-gradient(90deg, #22c55e, #16a34a);
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 12px 20px rgba(22, 163, 74, 0.5);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.08s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 16px 30px rgba(22, 163, 74, 0.6);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 10px 18px rgba(22, 163, 74, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: default;
+            box-shadow: none;
+        }
+
+        .status-text {
+            margin-top: 6px;
+            font-size: 11px;
+            color: #f97316;
+        }
+
+        .preview-wrapper {
+            margin-top: 14px;
+            border-radius: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            padding: 10px;
+            background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.9), #020617);
+        }
+
+        .preview-title {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-bottom: 6px;
+        }
+
+        .preview-box {
+            border-radius: 12px;
+            overflow: hidden;
+            background: #020617;
+            border: 1px solid rgba(55, 65, 81, 0.8);
+        }
+
+        .preview-box img {
+            display: block;
+            width: 100%;
+            max-height: 260px;
+            object-fit: cover;
+        }
+
+        /* Hasil prediksi */
+        .pred-main-label {
+            font-size: 30px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            margin-bottom: 10px;
+        }
+
+        .prob-header {
+            font-size: 11px;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 6px;
+        }
+
+        .prob-list {
+            margin-top: 2px;
+        }
+
+        .prob-row {
+            display: grid;
+            grid-template-columns: 44px 1fr 56px;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .prob-label {
+            font-size: 11px;
+            color: #e5e7eb;
+        }
+
+        .prob-bar-wrap {
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(31, 41, 55, 0.9);
+            overflow: hidden;
+        }
+
+        .prob-bar {
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #22c55e, #22d3ee);
+        }
+
+        .prob-value {
+            font-size: 11px;
+            text-align: right;
+            color: #9ca3af;
+        }
+
+        .placeholder-text {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 6px;
+        }
+
+        .explain-card {
+            margin-top: 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            padding: 10px 11px;
+            background: radial-gradient(circle at top right, rgba(15, 23, 42, 0.95), #020617);
+            font-size: 11px;
+            color: #9ca3af;
+            line-height: 1.5;
+        }
+
+        /* Grad-CAM */
+        .gradcam-section {
+            margin-top: 18px;
+        }
+
+        .gradcam-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .gradcam-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #9ca3af;
+        }
+
+        .toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: #9ca3af;
+        }
+
+        .toggle input {
+            accent-color: #22c55e;
+        }
+
+        .gradcam-desc {
+            font-size: 10px;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+        .gradcam-preview {
+            border-radius: 16px;
+            padding: 10px;
+            border: 1px dashed rgba(148, 163, 184, 0.5);
+            background: radial-gradient(circle at top left, rgba(30, 64, 175, 0.35), #020617);
+            text-align: center;
+        }
+
+        .gradcam-preview img {
+            max-width: 100%;
+            max-height: 260px;
+            border-radius: 12px;
+            border: 1px solid rgba(55, 65, 81, 0.8);
+            display: none;
+        }
+
+        .gradcam-hint {
+            font-size: 10px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+    </style>
+</head>
+<body>
+<div class="page">
+    <header>
+        <div class="badge">Skin Disease AI – Demo Lokal</div>
+        <h1>Deteksi Jenis Lesi Kulit</h1>
+        <p>
+            Upload foto lesi kulit, model akan memprediksi salah satu dari 7 jenis:
+            <strong>AKIEC, BCC, BKL, DF, MEL, NV, VASC</strong>.
+            Hasil ini hanya untuk keperluan pembelajaran dan <span class="warn">bukan</span> diagnosis medis.
+        </p>
+    </header>
+
+    <div class="layout">
+        <!-- Kiri: Upload & Grad-CAM -->
+        <section class="card">
+            <div class="card-title">Unggah gambar lesi kulit</div>
+            <p class="muted">Format disarankan JPG/PNG, fokus ke area lesi.</p>
+
+            <div id="dropZone" class="upload-box">
+                <div class="upload-icon">
+                    <span>⬆</span>
+                </div>
+                <div class="upload-main-text">
+                    Klik untuk pilih gambar atau tarik &amp; letakkan ke dalam kotak ini
+                </div>
+                <div class="upload-sub-text">
+                    Format: JPG/PNG – disarankan foto fokus ke area lesi
+                </div>
+                <div class="hint-text">
+                    Ukuran file sedang–tinggi akan membantu model mengenali pola tekstur kulit lebih baik.
+                </div>
+                <input id="fileInput" type="file" accept="image/*" style="display:none" />
+            </div>
+
+            <button id="predictBtn" class="btn-primary">Predict</button>
+            <div id="statusText" class="status-text">Pilih gambar terlebih dahulu.</div>
+
+            <div class="preview-wrapper">
+                <div class="preview-title">Preview gambar akan muncul di sini.</div>
+                <div class="preview-box">
+                    <img id="previewImg" src="" alt="Preview" />
+                </div>
+            </div>
+
+            <div class="gradcam-section">
+                <div class="gradcam-header">
+                    <div class="gradcam-title">Grad-CAM (area perhatian model)</div>
+                    <label class="toggle">
+                        <span>Aktif</span>
+                        <input id="gradcamToggle" type="checkbox" checked />
+                    </label>
+                </div>
+                <p class="gradcam-desc">
+                    Grad-CAM menampilkan area yang dianggap penting oleh model pada gambar yang dipilih.
+                    Visualisasi ini hanya sebagai alat bantu dan tidak dapat digunakan sebagai dasar diagnosis medis.
+                </p>
+                <div id="gradcamContainer" class="gradcam-preview">
+                    <img id="gradcamImg" alt="Grad-CAM preview" />
+                    <div class="gradcam-hint">
+                        Jika aktif, Grad-CAM akan dihasilkan setelah prediksi &amp; dapat diunduh manual (klik kanan &amp; simpan).
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Kanan: Hasil -->
+        <section class="card">
+            <div class="card-title">Hasil prediksi utama</div>
+            <div id="predLabel" class="pred-main-label">-</div>
+
+            <div class="prob-header">Probabilitas tiap kelas</div>
+            <div id="probList" class="prob-list">
+                <p class="placeholder-text">
+                    Probabilitas tiap kelas akan tampil di sini setelah model melakukan prediksi.
+                </p>
+            </div>
+
+            <div class="explain-card">
+                <div style="font-weight:600; margin-bottom:4px; color:#e5e7eb;">
+                    Penjelasan singkat model
+                </div>
+                <div id="explainText">
+                    Belum ada prediksi. Upload gambar terlebih dahulu.
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+const dropZone = document.getElementById("dropZone");
+const fileInput = document.getElementById("fileInput");
+const previewImg = document.getElementById("previewImg");
+const predictBtn = document.getElementById("predictBtn");
+
+const predLabelEl = document.getElementById("predLabel");
+const probListEl = document.getElementById("probList");
+const explainText = document.getElementById("explainText");
+const statusText = document.getElementById("statusText");
+
+const gradcamToggle = document.getElementById("gradcamToggle");
+const gradcamImg = document.getElementById("gradcamImg");
+
+let selectedFile = null;
+
+// === Helper preview ===
+function showPreview(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        previewImg.style.display = "block";
+    };
+    reader.readAsDataURL(file);
+}
+
+// === Drag & Drop ===
+dropZone.addEventListener("click", () => fileInput.click());
+
+dropZone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropZone.classList.add("dragover");
+});
+
+dropZone.addEventListener("dragleave", (e) => {
+    e.preventDefault();
+    dropZone.classList.remove("dragover");
+});
+
+dropZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropZone.classList.remove("dragover");
+    const file = e.dataTransfer.files[0];
+    if (file) {
+        selectedFile = file;
+        showPreview(file);
+        statusText.textContent = "Gambar siap diprediksi.";
+    }
+});
+
+fileInput.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (file) {
+        selectedFile = file;
+        showPreview(file);
+        statusText.textContent = "Gambar siap diprediksi.";
+    }
+});
+
+// === Render hasil ===
+function renderResult(data) {
+    const label = data.label || "-";
+    const probs = data.probabilities || {};
+
+    predLabelEl.textContent = label.toUpperCase();
+
+    const entries = Object.entries(probs).sort((a, b) => b[1] - a[1]);
+
+    let html = "";
+    for (const [cls, p] of entries) {
+        const pct = (p * 100).toFixed(2);
+        html += `
+        <div class="prob-row">
+            <div class="prob-label">${cls.toUpperCase()}</div>
+            <div class="prob-bar-wrap">
+                <div class="prob-bar" style="width:${pct}%;"></div>
+            </div>
+            <div class="prob-value">${pct}%</div>
+        </div>`;
+    }
+    probListEl.innerHTML = html || '<p class="placeholder-text">Tidak ada probabilitas yang diterima dari model.</p>';
+
+    // Grad-CAM
+    if (data.gradcam) {
+        gradcamImg.src = "data:image/png;base64," + data.gradcam;
+        gradcamImg.style.display = "block";
+    } else {
+        gradcamImg.style.display = "none";
+    }
+
+    // Penjelasan singkat
+    if (entries.length > 0) {
+        const [topCls, topProb] = entries[0];
+        const second = entries[1] || [null, 0];
+        const selisih = ((topProb - second[1]) * 100).toFixed(2);
+        const topPct = (topProb * 100).toFixed(2);
+        explainText.textContent =
+            `Model memilih kelas ${topCls.toUpperCase()} dengan probabilitas sekitar ${topPct}%. ` +
+            (second[0]
+                ? `Pilihan kedua terdekat adalah ${second[0].toUpperCase()} (selisih sekitar ${selisih}%). `
+                : "") +
+            "Nilai ini hanya sebagai alat bantu visual dan tidak dapat digunakan sebagai diagnosis medis.";
+    } else {
+        explainText.textContent = "Tidak ada probabilitas yang diterima dari model.";
+    }
+}
+
+// === Kirim request ke backend ===
+async function sendPredictRequest() {
+    if (!selectedFile) {
+        statusText.textContent = "Pilih gambar terlebih dahulu.";
+        return;
+    }
+
+    const formData = new FormData();
+    // key HARUS "file" sesuai definisi FastAPI
+    formData.append("file", selectedFile);
+
+    const gradcamFlag = gradcamToggle.checked ? "true" : "false";
+    const url = `http://192.168.1.3:8000/predict?gradcam=${gradcamFlag}`;
+
+    try {
+        statusText.textContent = "Mengirim gambar ke server...";
+        predictBtn.disabled = true;
+
+        const res = await fetch(url, {
+            method: "POST",
+            body: formData,
+        });
+
+        const text = await res.text();
+
+        if (!res.ok) {
+            console.error("HTTP error:", res.status, text);
+            statusText.textContent = `Terjadi error dari server (status ${res.status}).`;
+            explainText.textContent = "Cek log backend di terminal untuk detail error.";
+            probListEl.innerHTML = '<p class="placeholder-text">Gagal memprediksi.</p>';
+            return;
+        }
+
+        let data = {};
+        try {
+            data = JSON.parse(text);
+        } catch (e) {
+            console.error("Gagal parse JSON:", e, text);
+            statusText.textContent = "Response dari server tidak valid JSON.";
+            return;
+        }
+
+        renderResult(data);
+        statusText.textContent = "Selesai. Kamu bisa coba gambar lain.";
+    } catch (err) {
+        console.error("Network/JS error:", err);
+        statusText.textContent = "Terjadi error saat menghubungi server.";
+        explainText.textContent = "Pastikan backend sudah berjalan di http://127.0.0.1:8000.";
+    } finally {
+        predictBtn.disabled = false;
+    }
+}
+
+predictBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    sendPredictRequest();
+});
+</script>
+</body>
+</html>

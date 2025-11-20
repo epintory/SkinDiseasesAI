@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Skin AI Demo</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+    }
+    #preview {
+      max-width: 100%;
+      margin-top: 10px;
+      border: 1px solid #ccc;
+    }
+    #result {
+      white-space: pre-wrap;
+      background: #f7f7f7;
+      padding: 10px;
+      border-radius: 4px;
+      margin-top: 10px;
+      font-family: monospace;
+      font-size: 14px;
+    }
+    button {
+      margin-top: 10px;
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>Skin Disease AI Demo</h1>
+  <p>Upload foto kulit, lalu klik <b>Predict</b>.</p>
+
+  <input type="file" id="fileInput" accept="image/*"><br>
+  <img id="preview" src="" alt="Preview" />
+
+  <br>
+  <button onclick="send()">Predict</button>
+
+  <h2>Result</h2>
+  <div id="result">Belum ada hasil.</div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000/predict";
+
+    const fileInput = document.getElementById("fileInput");
+    const preview = document.getElementById("preview");
+    const resultDiv = document.getElementById("result");
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        preview.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    async function send() {
+      const file = fileInput.files[0];
+      if (!file) {
+        alert("Pilih file gambar dulu.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      resultDiv.textContent = "Mengirim ke server...";
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: formData
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          resultDiv.textContent = "Error: " + res.status + " - " + errText;
+          return;
+        }
+
+        const data = await res.json();
+        const label = data.label;
+        const probs = data.probabilities;
+
+        let text = `Predicted class: ${label}\n\nProbabilities:\n`;
+        for (const [cls, p] of Object.entries(probs)) {
+          text += `- ${cls}: ${(p * 100).toFixed(2)}%\n`;
+        }
+
+        resultDiv.textContent = text;
+      } catch (err) {
+        console.error(err);
+        resultDiv.textContent = "Request gagal: " + err;
+      }
+    }
+  </script>
+</body>
+</html>
