@@ -2,8 +2,12 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8" />
-    <title>Skin Disease AI – Demo Lokal</title>
+    <title>Skin Disease AI – Demo</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+        name="description"
+        content="Demo web AI untuk deteksi jenis penyakit kulit berbasis deep learning. Hanya untuk keperluan pembelajaran, bukan diagnosis medis."
+    />
     <style>
         * {
             box-sizing: border-box;
@@ -218,10 +222,10 @@
 
         /* Hasil prediksi */
         .pred-main-label {
-            font-size: 30px;
+            font-size: 18px;
             font-weight: 700;
-            letter-spacing: 0.1em;
-            margin-bottom: 10px;
+            letter-spacing: 0.04em;
+            margin-bottom: 8px;
         }
 
         .prob-header {
@@ -238,7 +242,7 @@
 
         .prob-row {
             display: grid;
-            grid-template-columns: 44px 1fr 56px;
+            grid-template-columns: 52px 1fr 56px;
             align-items: center;
             gap: 6px;
             margin-bottom: 6px;
@@ -284,83 +288,22 @@
             color: #9ca3af;
             line-height: 1.5;
         }
-
-        /* Grad-CAM */
-        .gradcam-section {
-            margin-top: 18px;
-        }
-
-        .gradcam-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 6px;
-        }
-
-        .gradcam-title {
-            font-size: 11px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #9ca3af;
-        }
-
-        .toggle {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 11px;
-            color: #9ca3af;
-        }
-
-        .toggle input {
-            accent-color: #22c55e;
-        }
-
-        .gradcam-desc {
-            font-size: 10px;
-            color: #64748b;
-            margin-bottom: 8px;
-        }
-
-        .gradcam-preview {
-            border-radius: 16px;
-            padding: 10px;
-            border: 1px dashed rgba(148, 163, 184, 0.5);
-            background: radial-gradient(circle at top left, rgba(30, 64, 175, 0.35), #020617);
-            text-align: center;
-        }
-
-        .gradcam-preview img {
-            max-width: 100%;
-            max-height: 260px;
-            border-radius: 12px;
-            border: 1px solid rgba(55, 65, 81, 0.8);
-            display: none;
-        }
-
-        .gradcam-hint {
-            font-size: 10px;
-            color: #6b7280;
-            margin-top: 4px;
-        }
-
     </style>
 </head>
 <body>
 <div class="page">
     <header>
-        <div class="badge">Skin Disease AI – Demo Lokal</div>
-        <h1>Deteksi Jenis Lesi Kulit</h1>
+        <div class="badge">Skin Disease AI – Demo</div>
+        <h1>Deteksi Jenis Penyakit Kulit</h1>
         <p>
-            Upload foto lesi kulit, model akan memprediksi salah satu dari 7 jenis:
-            <strong>AKIEC, BCC, BKL, DF, MEL, NV, VASC</strong>.
+            Upload foto penyakit kulit, model akan memprediksi salah satu dari 7 jenis:
+            <strong>AKIEC (Actinic keratoses), BCC (Basal cell carcinoma), BKL (Benign keratosis-like lesions), DF (Dermatofibroma), MEL (Melanoma), NV (Melanocytic nevi), VASC (Vascular lesions)</strong>.
             Hasil ini hanya untuk keperluan pembelajaran dan <span class="warn">bukan</span> diagnosis medis.
         </p>
     </header>
 
     <div class="layout">
-        <!-- Kiri: Upload & Grad-CAM -->
+        <!-- Kiri: Upload -->
         <section class="card">
             <div class="card-title">Unggah gambar lesi kulit</div>
             <p class="muted">Format disarankan JPG/PNG, fokus ke area lesi.</p>
@@ -381,7 +324,7 @@
                 <input id="fileInput" type="file" accept="image/*" style="display:none" />
             </div>
 
-            <button id="predictBtn" class="btn-primary">Predict</button>
+            <button id="predictBtn" class="btn-primary">Prediksi</button>
             <div id="statusText" class="status-text">Pilih gambar terlebih dahulu.</div>
 
             <div class="preview-wrapper">
@@ -390,32 +333,12 @@
                     <img id="previewImg" src="" alt="Preview" />
                 </div>
             </div>
-
-            <div class="gradcam-section">
-                <div class="gradcam-header">
-                    <div class="gradcam-title">Grad-CAM (area perhatian model)</div>
-                    <label class="toggle">
-                        <span>Aktif</span>
-                        <input id="gradcamToggle" type="checkbox" checked />
-                    </label>
-                </div>
-                <p class="gradcam-desc">
-                    Grad-CAM menampilkan area yang dianggap penting oleh model pada gambar yang dipilih.
-                    Visualisasi ini hanya sebagai alat bantu dan tidak dapat digunakan sebagai dasar diagnosis medis.
-                </p>
-                <div id="gradcamContainer" class="gradcam-preview">
-                    <img id="gradcamImg" alt="Grad-CAM preview" />
-                    <div class="gradcam-hint">
-                        Jika aktif, Grad-CAM akan dihasilkan setelah prediksi &amp; dapat diunduh manual (klik kanan &amp; simpan).
-                    </div>
-                </div>
-            </div>
         </section>
 
         <!-- Kanan: Hasil -->
         <section class="card">
             <div class="card-title">Hasil prediksi utama</div>
-            <div id="predLabel" class="pred-main-label">-</div>
+            <div id="predLabel" class="pred-main-label">Belum ada prediksi.</div>
 
             <div class="prob-header">Probabilitas tiap kelas</div>
             <div id="probList" class="prob-list">
@@ -437,6 +360,13 @@
 </div>
 
 <script>
+// =========================================
+// KONFIGURASI BACKEND
+// Untuk testing lokal, backend jalan di 127.0.0.1:8001/predict
+// Nanti kalau sudah di-deploy, ganti ke URL backend publik.
+// =========================================
+const BACKEND_URL = "http://127.0.0.1:8001/predict";
+
 const dropZone = document.getElementById("dropZone");
 const fileInput = document.getElementById("fileInput");
 const previewImg = document.getElementById("previewImg");
@@ -446,9 +376,6 @@ const predLabelEl = document.getElementById("predLabel");
 const probListEl = document.getElementById("probList");
 const explainText = document.getElementById("explainText");
 const statusText = document.getElementById("statusText");
-
-const gradcamToggle = document.getElementById("gradcamToggle");
-const gradcamImg = document.getElementById("gradcamImg");
 
 let selectedFile = null;
 
@@ -498,10 +425,15 @@ fileInput.addEventListener("change", (e) => {
 
 // === Render hasil ===
 function renderResult(data) {
-    const label = data.label || "-";
+    const labelCode = (data.label || "-").toUpperCase();
+    const labelFull = data.label_full || "";
     const probs = data.probabilities || {};
 
-    predLabelEl.textContent = label.toUpperCase();
+    if (labelFull) {
+        predLabelEl.textContent = `${labelCode} – ${labelFull}`;
+    } else {
+        predLabelEl.textContent = labelCode;
+    }
 
     const entries = Object.entries(probs).sort((a, b) => b[1] - a[1]);
 
@@ -519,26 +451,28 @@ function renderResult(data) {
     }
     probListEl.innerHTML = html || '<p class="placeholder-text">Tidak ada probabilitas yang diterima dari model.</p>';
 
-    // Grad-CAM
-    if (data.gradcam) {
-        gradcamImg.src = "data:image/png;base64," + data.gradcam;
-        gradcamImg.style.display = "block";
-    } else {
-        gradcamImg.style.display = "none";
-    }
-
     // Penjelasan singkat
     if (entries.length > 0) {
         const [topCls, topProb] = entries[0];
         const second = entries[1] || [null, 0];
         const selisih = ((topProb - second[1]) * 100).toFixed(2);
         const topPct = (topProb * 100).toFixed(2);
+
+        const labelCodeTop = topCls.toUpperCase();
+        // Kalau kelas teratas sama dengan data.label, pakai label_full dari backend
+        let labelDisplay;
+        if (topCls === (data.label || "").toLowerCase() && labelFull) {
+            labelDisplay = `${labelCodeTop} – ${labelFull}`;
+        } else {
+            labelDisplay = labelCodeTop;
+        }
+
         explainText.textContent =
-            `Model memilih kelas ${topCls.toUpperCase()} dengan probabilitas sekitar ${topPct}%. ` +
+            `Model memilih kelas ${labelDisplay} dengan probabilitas sekitar ${topPct}%. ` +
             (second[0]
                 ? `Pilihan kedua terdekat adalah ${second[0].toUpperCase()} (selisih sekitar ${selisih}%). `
                 : "") +
-            "Nilai ini hanya sebagai alat bantu visual dan tidak dapat digunakan sebagai diagnosis medis.";
+            "Nilai ini hanya sebagai alat bantu dan tidak dapat digunakan sebagai diagnosis medis.";
     } else {
         explainText.textContent = "Tidak ada probabilitas yang diterima dari model.";
     }
@@ -555,14 +489,13 @@ async function sendPredictRequest() {
     // key HARUS "file" sesuai definisi FastAPI
     formData.append("file", selectedFile);
 
-    const gradcamFlag = gradcamToggle.checked ? "true" : "false";
-    const url = `http://192.168.1.3:8000/predict?gradcam=${gradcamFlag}`;
-
     try {
         statusText.textContent = "Mengirim gambar ke server...";
+        const originalText = predictBtn.textContent;
         predictBtn.disabled = true;
+        predictBtn.textContent = "Memproses...";
 
-        const res = await fetch(url, {
+        const res = await fetch(BACKEND_URL, {
             method: "POST",
             body: formData,
         });
@@ -572,7 +505,7 @@ async function sendPredictRequest() {
         if (!res.ok) {
             console.error("HTTP error:", res.status, text);
             statusText.textContent = `Terjadi error dari server (status ${res.status}).`;
-            explainText.textContent = "Cek log backend di terminal untuk detail error.";
+            explainText.textContent = "Cek log backend di server untuk detail error.";
             probListEl.innerHTML = '<p class="placeholder-text">Gagal memprediksi.</p>';
             return;
         }
@@ -583,6 +516,7 @@ async function sendPredictRequest() {
         } catch (e) {
             console.error("Gagal parse JSON:", e, text);
             statusText.textContent = "Response dari server tidak valid JSON.";
+            explainText.textContent = "Pastikan endpoint backend mengembalikan JSON yang valid.";
             return;
         }
 
@@ -591,9 +525,12 @@ async function sendPredictRequest() {
     } catch (err) {
         console.error("Network/JS error:", err);
         statusText.textContent = "Terjadi error saat menghubungi server.";
-        explainText.textContent = "Pastikan backend sudah berjalan di http://127.0.0.1:8000.";
+        explainText.textContent =
+            "Periksa kembali URL BACKEND_URL di file ini, koneksi internet, dan status backend FastAPI kamu.";
+        probListEl.innerHTML = '<p class="placeholder-text">Gagal memprediksi.';
     } finally {
         predictBtn.disabled = false;
+        predictBtn.textContent = "Prediksi";
     }
 }
 
